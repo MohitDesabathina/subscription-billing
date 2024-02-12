@@ -1,0 +1,2 @@
+# Subscription Billing
+Serialize this single-customer simulator using a PostgreSQL row lock. Record every accepted command under its UUID within the same transaction. Advance daily across UTC month boundaries. Close a calendar month before opening the next one. Group prepaid plan fees and adjustments separately from metered usage. Recompute earned amounts from immutable signed line periods instead of posting rounded daily amounts. Python reads a JSON snapshot and checks the Java result with integer arithmetic.
