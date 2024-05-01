@@ -1,0 +1,49 @@
+package billing;
+
+import java.util.*;
+import java.util.concurrent.*;
+import java.nio.file.*;
+import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+import static billing.Billing.*;
+
+class BillingTest {
+    static EmbeddedPostgres pg;
+    static com.zaxxer.hikari.HikariDataSource pool;
+    static Billing app;
+    @BeforeAll static void init()throws Exception {
+        pg=Database.open(Files.createTempDirectory(Path.of("target"),"test"));
+        pool=new com.zaxxer.hikari.HikariDataSource();
+        pool.setDataSource(pg.getPostgresDatabase());
+        pool.setMaximumPoolSize(8);
+        app=new Billing(pool);
+    }
+    @AfterAll static void end()throws Exception{
+        if(pool!=null)pool.close();
+        if(pg!=null)pg.close();
+    }
+    long count(String sql){return app.db.queryForObject(sql,Long.class);}
+    @BeforeEach void reset(){
+        app.db.execute("TRUNCATE command_log,document,customer RESTART IDENTITY");
+        app=new Billing(pool);
+    }
+    Command make(Action a,int value){return new Command(UUID.randomUUID(),a,value);}
+    void send(Action a,int value){app.apply(make(a,value));}
+    @Test void plans(){
+        send(Action.ADVANCE,10);send(Action.CHANGE,1);
+        assertEquals(7300L,app.state().get("billed"));
+        assertEquals(1000L,app.state().get("earned"));
+        send(Action.ADVANCE,5);send(Action.CHANGE,0);
+        assertEquals(-3200,count("SELECT cents FROM document WHERE kind='CREDIT'"));
+        send(Action.USAGE,13);send(Action.ADVANCE,16);
+        assertEquals(4165L,app.state().get("earned"));
+        assertEquals(3100L,app.state().get("deferred"));
+        assertEquals(0,count("SELECT meter FROM customer"));
+    }
+    
+    
+    
+    
+}
