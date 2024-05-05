@@ -42,7 +42,13 @@ class BillingTest {
         assertEquals(3100L,app.state().get("deferred"));
         assertEquals(0,count("SELECT meter FROM customer"));
     }
-    
+    @Test void leap(){
+        send(Action.ADVANCE,59);send(Action.CHANGE,1);
+        assertEquals(214,count("SELECT cents FROM document WHERE kind='UPGRADE'"));
+        send(Action.ADVANCE,1);
+        assertEquals(6414L,app.state().get("earned"));
+        assertEquals(-1,prorate(-1,1,2));
+    }
     
     
     
