@@ -49,7 +49,18 @@ class BillingTest {
         assertEquals(6414L,app.state().get("earned"));
         assertEquals(-1,prorate(-1,1,2));
     }
-    
+    @Test void dunning(){
+        var e=make(Action.FAILED,1);
+        assertTrue(app.apply(e));assertFalse(app.apply(e));
+        assertThrows(Conflict.class,()->app.apply(new Command(e.id(),Action.PAID,1)));
+        send(Action.ADVANCE,2);
+        assertEquals(2,count("SELECT attempts FROM document"));
+        send(Action.PAID,1);send(Action.ADVANCE,29);
+        send(Action.FAILED,2);send(Action.ADVANCE,4);
+        assertEquals(1,count("SELECT count(*) FROM document WHERE status='WRITTEN_OFF'"));
+        assertThrows(Conflict.class,()->send(Action.PAID,2));
+        assertEquals(1,count("SELECT count(*) FROM document WHERE status='PAID'"));
+    }
     
     
 }
