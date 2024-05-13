@@ -61,6 +61,20 @@ class BillingTest {
         assertThrows(Conflict.class,()->send(Action.PAID,2));
         assertEquals(1,count("SELECT count(*) FROM document WHERE status='PAID'"));
     }
-    
+    @Test void meter()throws Exception{
+        try(var pool=Executors.newFixedThreadPool(8)){
+            var same=make(Action.USAGE,10);
+            var results=new ArrayList<Future<Boolean>>();
+            for(int i=0;i<50;i++){
+                var c=i%2==0?same:make(Action.USAGE,1);
+                results.add(pool.submit(()->app.apply(c)));
+            }
+            for(var f:results)f.get();
+            assertEquals(35,count("SELECT meter FROM customer"));
+        }
+        assertThrows(IllegalArgumentException.class,()->make(Action.ADVANCE,367));
+        app.tx.executeWithoutResult(s->{send(Action.USAGE,1);s.setRollbackOnly();});
+        assertEquals(35,count("SELECT meter FROM customer"));
+    }
     
 }
