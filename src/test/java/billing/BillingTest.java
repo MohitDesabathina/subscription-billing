@@ -76,5 +76,13 @@ class BillingTest {
         app.tx.executeWithoutResult(s->{send(Action.USAGE,1);s.setRollbackOnly();});
         assertEquals(35,count("SELECT meter FROM customer"));
     }
-    
+    @Test @org.junit.jupiter.api.condition.EnabledIfSystemProperty(named="full",matches="true")
+    void load()throws Exception{
+        app.tx.executeWithoutResult(s->{for(int i=0;i<2000;i++)send(Action.USAGE,1);});
+        var rows=new ArrayList<String>();rows.add("elapsed_ns");
+        for(int i=0;i<500;i++){
+            long start=System.nanoTime();send(Action.USAGE,1);rows.add(Long.toString(System.nanoTime()-start));
+        }
+        assertEquals(2500,count("SELECT meter FROM customer"));Files.write(Path.of("target","hot.csv"),rows);
+    }
 }
