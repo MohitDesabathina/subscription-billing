@@ -47,7 +47,30 @@ class CollectionTest {
         assertThrows(IllegalArgumentException.class,()->app.preview(2));
     }
 
-    
+    @Test void collectionWindowsAndCreditSeparation(){
+        send(Action.CHANGE,1);
+        send(Action.CHANGE,0);
+        send(Action.FAILED,1);
+        send(Action.USAGE,10);
+        var first=ledger();
+        assertEquals(6200,first.credits());
+        assertEquals(9300,first.exposure());
+        assertEquals(50,first.unbilledUsage());
+        assertEquals("2024-01-03",first.nextRetry());
+        send(Action.ADVANCE,3);
+        assertEquals("2024-01-05",ledger().nextRetry());
+        send(Action.PAID,1);
+        send(Action.ADVANCE,27);
+        assertEquals(3100,ledger().paid());
+        assertNull(ledger().nextRetry());
+        assertEquals(6200,ledger().aging().get(1).cents());
+        send(Action.ADVANCE,1);
+        assertEquals(9350,ledger().exposure());
+        assertEquals(0,ledger().unbilledUsage());
+        assertTrue(ledger().reconciled());
+        app.db.update("UPDATE customer SET meter=1");
+        assertFalse(ledger().reconciled());
+    }
 
     
 }
