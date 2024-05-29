@@ -72,5 +72,18 @@ class CollectionTest {
         assertFalse(ledger().reconciled());
     }
 
-    
+    @Test void fullLeapYearInOneAdvance(){
+        send(Action.FAILED,1);
+        send(Action.USAGE,10);
+        send(Action.ADVANCE,366);
+        var ledger=ledger();
+        assertEquals(3100,ledger.writtenOff());
+        assertEquals(0,ledger.retryCount());
+        assertEquals(12*3100+50,ledger.exposure());
+        assertEquals(ledger.exposure(),ledger.aging().stream().mapToLong(Aging::cents).sum());
+        assertEquals(13,ledger.aging().stream().mapToInt(Aging::count).sum());
+        assertEquals(12*3100L+50,app.state().get("earned"));
+        assertEquals(3100L,app.state().get("deferred"));
+        assertTrue(ledger.reconciled());
+    }
 }
