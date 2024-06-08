@@ -46,7 +46,7 @@ public class Main {
 class Console {
     final Billing app;
     Console(Billing app){this.app=app;}
-    
+    @GetMapping("/preview") Object preview(@RequestParam("value") int value){return app.preview(value);}
     @GetMapping("/state") Object state(){return app.state();}
     
     
