@@ -48,7 +48,10 @@ class Console {
     Console(Billing app){this.app=app;}
     @GetMapping("/preview") Object preview(@RequestParam("value") int value){return app.preview(value);}
     @GetMapping("/state") Object state(){return app.state();}
-    
+    @PostMapping(value="/command",headers="X-Lab=local") Object command(@RequestBody Billing.Command c){
+        if(c.action()==Billing.Action.PAID||c.action()==Billing.Action.FAILED)throw new IllegalArgumentException();
+        return Map.of("applied",app.apply(c));
+    }
     
     @ExceptionHandler(Billing.Conflict.class) @ResponseStatus(HttpStatus.CONFLICT) void conflict(){}
     @ExceptionHandler({IllegalArgumentException.class,ArithmeticException.class}) @ResponseStatus(HttpStatus.BAD_REQUEST) void invalid(){}
