@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>Cycle · Subscription ledger</title>
+ <link rel="stylesheet" href="billing.css">
+ <script defer src="billing.js"></script>
+</head>
+<body>
+<main>
+<header>
+ <div class="brand">
+  <svg width="35" height="35" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+   <path d="M8 17a10 10 0 0 1 18-5l2 3m0-7v7h-7m7 4a10 10 0 0 1-18 5l-2-3m0 7v-7h7"/>
+  </svg>Cycle
+ </div>
+ <div class="group"><strong id="health" role="status">Connecting</strong><button id="theme">Dark mode</button></div>
+</header>
+<div class="intro">
+ <h1>Subscription ledger</h1>
+ <p>Northstar Studio · Synthetic USD account · UTC test clock · No real payments</p>
+ <div class="warning" id="error" role="alert" hidden></div>
+</div>
+<div class="layout">
+ <aside>
+  <section>
+   <div class="row"><h2 id="plan">Subscription</h2><span class="label" id="version">Loading</span></div>
+   <p id="meter">Loading usage…</p>
+   <form id="usage">
+    <label>Additional usage units<input type="number" min="1" max="1000000" required id="qty" value="10"></label>
+    <button id="submit" class="primary" disabled>Record usage</button>
+   </form>
+   <p>Usage costs $0.05 per unit. The first day of each month closes the prior usage period.</p>
+   <div id="preview">
+    <h3 id="change-title">Plan change preview</h3>
+    <p id="period"></p>
+    <dl class="compact">
+     <div><dt id="credit">Adjustment now</dt><dd id="adjustment">—</dd></div>
+     <div><dt>New monthly price</dt><dd id="monthly">—</dd></div>
+     <div><dt>Unbilled usage</dt><dd id="usage-cost">—</dd></div>
+     <div><dt>Next billing total</dt><dd id="next-total">—</dd></div>
+    </dl>
+    <button id="change" disabled>Switch plan</button>
+   </div>
+   <p id="plan-tip">Starter $31 · Team $93 per month</p>
+   <output id="notice" role="status"></output>
+  </section>
+  <section>
+   <h2>Advance test clock</h2>
+   <form id="clock">
+    <label>Calendar days<input id="days" type="number" required min="1" max="366" value="5"></label>
+    <p id="target"></p>
+    <button id="advance" disabled>Advance date</button>
+   </form>
+   <p>This moves the clock forward and processes all scheduled retries and renewals along the way.</p>
+   <div class="actions"><button id="refresh">Refresh</button><button id="retry" hidden>Retry request</button></div>
+  </section>
+ </aside>
+ <article id="report" hidden>
+  <section>
+   <div class="row"><h2>Account position</h2><strong id="reconciled"></strong></div>
+   <dl class="metrics" id="numbers"></dl>
+   <dl class="compact" id="settlement"></dl>
+   <p>Outstanding balances include open and past-due invoices. Credits reduce net billing without settling invoices. Write-offs leave earned revenue unchanged.</p>
+  </section>
+  <section>
+   <div class="row"><h2>Collection queue</h2><span id="next-retry" class="label"></span></div>
+   <div id="aging"></div>
+   <p>Age in days since issue · Past-due invoices come first. Failed payments retry every two days and write off after the third failure.</p>
+   <div class="row triage">
+    <h3>Payment simulator</h3>
+    <label class="inline">Show<select id="queue"><option value="">All unpaid</option><option value="PAST_DUE">Past due</option><option value="OPEN">Open</option></select></label>
+   </div>
+   <div id="pay"></div>
+   <div class="actions" id="more-pay"><button id="pay-back">Previous</button><button id="pay-next">Next</button></div>
+   <p id="pay-count"></p>
+  </section>
+  <section>
+   <div class="row"><h2>Invoices and credit notes</h2><button id="export">Export CSV ↓</button></div>
+   <div class="filters">
+    <label>Find documents<input type="search" id="search" placeholder="Ref, kind or date"></label>
+    <label>Status<select id="status">
+     <option value="">All statuses</option><option value="OPEN">Open</option>
+     <option value="PAST_DUE">Past due</option><option value="PAID">Paid</option>
+     <option value="WRITTEN_OFF">Written off</option><option value="CREDIT">Credit</option>
+    </select></label>
+    <button id="clear">Reset</button>
+   </div>
+   <p id="results" role="status"></p>
+   <div class="scroll" tabindex="0" role="region" aria-label="Filtered invoices and credit notes">
+    <table><thead><tr><th>Ref</th><th>Start</th><th>End</th><th>Kind</th><th>Amount</th><th>Earned</th><th>Status</th></tr></thead><tbody id="docs"></tbody></table>
+   </div>
+   <div class="actions" id="more-docs"><button id="docs-back">Previous</button><button id="docs-next">Next</button></div>
+   <p>End dates are exclusive. Usage is earned at issue. Export includes all matching documents.</p>
+  </section>
+ </article>
+</div>
+</main>
+</body>
+</html>
