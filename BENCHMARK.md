@@ -1,0 +1,3 @@
+# Meter posting
+Windows x64, Core i5-12500T, Temurin 21.0.13.1+2. Run verify.bat full to regenerate target/hot.csv. BillingTest.load preloads 2,000 usage commands then commits 500 single-unit usage commands sequentially to the same customer in embedded PostgreSQL 14.25. Times include UUID creation, deduplication, lock acquisition and commit. Excludes HTTP and report generation. Final meter must equal 2,500.
+Raw samples in evidence/hot.csv (elapsed nanoseconds). Sorted nearest ranks for 500 samples give p50 2.4897 ms, p95 3.2222 ms and p99 4.2284 ms. Single shared workstation run, local services only.
