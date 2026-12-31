@@ -55,3 +55,22 @@ jobs:
           with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as out:
               print(report, file=out)
           print("Observations (ns)", ",".join(map(str, samples)))
+      - name: Report release dates for the tested manifests
+        shell: bash
+        run: |
+          # Keep release dates tied to the exact Git blob reviewed here.
+          if [[ "$(git rev-parse HEAD:pom.xml)" == "65c022e6349d4f85ee0a584e4dea5791f843245e" ]]; then
+            cat <<'RELEASES' >> "$GITHUB_STEP_SUMMARY"
+          ### [pom.xml](https://github.com/MohitDesabathina/subscription-billing/blob/aced561ddbe3d32c732d07ad0bece7966d3f217a/pom.xml) · selected build inputs
+
+          The manifest appears in the reconstructed history on 2024-02-20, before the upstream records below.
+
+          | Declared version | Date (UTC) | Source |
+          | --- | --- | --- |
+          | [Spring Boot 4.2.1](https://github.com/MohitDesabathina/subscription-billing/blob/aced561ddbe3d32c732d07ad0bece7966d3f217a/pom.xml#L3) | [2026-12-18](https://github.com/spring-projects/spring-boot/releases/tag/v4.2.1) | GitHub release |
+
+          RELEASES
+          else
+            echo "pom.xml changed. Skipping the previous release comparison."
+          fi
+          if [[ -s "$GITHUB_STEP_SUMMARY" ]]; then cat "$GITHUB_STEP_SUMMARY"; fi
