@@ -1,3 +1,5 @@
+> **Historical development log.** Checkpoints, pending tasks and artifact paths refer to the local builds described below. Files mentioned here may be absent from this checkout. See the [README](README.md) for usage instructions and notes on reconstructed dates.
+
 # IMPLEMENTING | New app. Approval row inspected. Next verify core workflow.
 Bootstrap package -DskipTests passed 4.884s evidence/bootstrap.log. Implemented subscription clock, metering, adjustments, dunning and recognition. Next run PostgreSQL tests.
 Maven -B -ntp -Dfull=true verify exit 0 33.212s 6/6 evidence/full.log. OSV 159 JARs 3 cache flags. Next run Python reconciliation across launcher restarts.
