@@ -26,5 +26,32 @@ jobs:
           distribution: temurin
           java-version: '21'
       - run: mkdir -p .runtime
-      - run: mvn -B -ntp -DfailIfNoTests=true test
+      - run: mvn -B -ntp -DfailIfNoTests=true -Dfull=true test
       - run: python3 -m unittest test_report
+      - name: Report measurements for this run
+        shell: python3 -I {0}
+        run: |
+          import math, os, platform
+          from pathlib import Path
+
+          source = Path("target/hot.csv")
+          samples = [int(line) for line in source.read_text().splitlines()[1:]]
+          if len(samples) != 500 or any(type(t) is not int or t < 0 for t in samples):
+              raise ValueError("Unexpected timing data")
+          ordered = sorted(samples)
+          lines = [
+              "### Commit a usage command for one customer",
+              f"{platform.system()} {platform.machine()} · {len(samples):,} samples · nearest rank",
+              "",
+              "| Percentile | Milliseconds |",
+              "| --- | ---: |",
+          ]
+          for p in (50, 95, 99):
+              ns = ordered[math.ceil(p * len(samples) / 100) - 1]
+              lines.append(f"| p{p} | {ns / 1_000_000:.6f} |")
+          lines += ["", "Shared runner. See BENCHMARK.md for the workload and exclusions."]
+          report = "\n".join(lines)
+          print(report)
+          with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as out:
+              print(report, file=out)
+          print("Observations (ns)", ",".join(map(str, samples)))

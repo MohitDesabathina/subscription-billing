@@ -2,7 +2,11 @@
 
 Simulate a subscription through plan changes, usage charges and month-end close. Java calculates earned revenue from signed billing periods. A separate Python report checks the result using integer arithmetic.
 
-[Implementation](src/main/java/billing/Billing.java) · [Tests](test_report.py) · [Architecture](ARCHITECTURE.md) · [Benchmark](BENCHMARK.md)
+[Implementation](src/main/java/billing/Billing.java) · [Tests](test_report.py) · [Architecture](ARCHITECTURE.md) · [Benchmark](BENCHMARK.md) · [CI runs](https://github.com/MohitDesabathina/subscription-billing/actions/workflows/ci.yml)
+
+[Regression test](https://github.com/MohitDesabathina/subscription-billing/blob/8ff45246b1a4b8acaff844f81d951bd0c7cd5e53/test_report.py#L69) · Change an aging band in the input and check that the independent report detects the discrepancy.
+
+> **Project history.** Published on GitHub in December 2026. The commit history includes reconstructed milestones. [Development notes](STATUS.md) explain the dates and the scope of the tests.
 
 Synthetic data for a trusted local workstation. Keep the database and API private. No user authentication.
 
@@ -23,7 +27,3 @@ For optional Docker PostgreSQL, set BILLING_PG_PASSWORD, use docker compose up -
 
 ## Plan change previews
 Preview the plan change before confirming it. GET /api/preview?value=0 or 1 models the current day and unchanged usage. Submit expectedVersion to reject stale commands. The collection queue ages unpaid documents from issue and reports credits separately. CSV uses signed cents. Run python -IB test_report.py for independent reconciliation checks.
-
-## Project history
-
-Some Git dates represent reconstructed portfolio milestones and may differ from actual development dates. [Development notes](STATUS.md) record local checks and limitations.
