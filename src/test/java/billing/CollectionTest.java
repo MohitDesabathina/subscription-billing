@@ -86,4 +86,20 @@ class CollectionTest {
         assertEquals(3100L,app.state().get("deferred"));
         assertTrue(ledger.reconciled());
     }
+
+    @Test void exportRetrySnapshotsForIndependentReconciliation() throws Exception {
+        send(Action.FAILED, 1);
+        var first = app.state();
+        assertEquals("2024-01-03", ledger().nextRetry());
+        send(Action.ADVANCE, 2);
+        var second = app.state();
+        assertEquals("2024-01-05", ledger().nextRetry());
+        send(Action.ADVANCE, 2);
+        assertEquals(3100, ledger().writtenOff());
+
+        // Use the same state objects as GET /api/state so the Python check sees real field types.
+        var mapper = tools.jackson.databind.json.JsonMapper.builder().build();
+        Files.writeString(Path.of("target", "retry-snapshots.json"),
+                mapper.writeValueAsString(List.of(first, second, app.state())));
+    }
 }

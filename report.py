@@ -55,16 +55,22 @@ def validate_line(line: dict, day: dt.date) -> tuple[int, int, int]:
     require(integer(line["earned"]) == earned, "Recognition mismatch")
     status = line["status"]
     attempts = integer(line["attempts"])
+    age = (day - start).days
     require(status in ("PAID", "OPEN", "PAST_DUE", "WRITTEN_OFF", "CREDIT"), "Unknown status")
     require((status == "CREDIT") == (kind == "CREDIT"), "Credit status mismatch")
     if status == "PAST_DUE":
-        remaining = (date(line["retry"]) - day).days
+        retry = date(line["retry"])
+        remaining = (retry - day).days
         require(attempts in (1, 2) and 1 <= remaining <= 2, "Invalid pending retry")
+        # Billing.apply schedules each retry two days after the preceding failure.
+        require((retry - start).days >= 2 * attempts, "First failure predates invoice")
     else:
         require(line["retry"] is None, "Unexpected retry")
         valid = {"CREDIT": (0,), "PAID": (0, 1, 2), "OPEN": (0,), "WRITTEN_OFF": (3,)}
         require(attempts in valid[status], "Invalid attempt count")
-    return amount, earned, (day - start).days
+        if attempts > 1:
+            require(age >= 2 * (attempts - 1), "Too many attempts for invoice age")
+    return amount, earned, age
 
 
 def reconcile(data: dict, output: TextIO) -> None:
@@ -77,6 +83,7 @@ def reconcile(data: dict, output: TextIO) -> None:
 
 def build(data: dict) -> str:
     day = date(data["customer"]["today"])
+    require(data["customer"]["plan"] in ("STARTER", "TEAM"), "Unknown customer plan")
     meter = integer(data["customer"]["meter"])
     require(meter >= 0, "Invalid meter")
     lines = data["documents"]

@@ -4,7 +4,7 @@ GitHub records December 30, 2026 (UTC) as the creation date of this repository. 
 
 Earlier work logs refer to “Agent 2.” The [documentation change](https://github.com/MohitDesabathina/subscription-billing/commit/00795323772cc9d2d1b3366f063740dcfdea47bc) preserves the original wording in its diff. That label does not identify the author of individual code changes.
 
-OpenAI Codex assisted with documentation and CI configuration. See the [workflow](.github/workflows/ci.yml) for the checks it runs and [GitHub Actions](https://github.com/MohitDesabathina/subscription-billing/actions/workflows/ci.yml) for results by commit. The [benchmark notes](BENCHMARK.md) describe the available measurements.
+OpenAI Codex assisted with documentation, CI configuration, report validation and regression tests. See the [workflow](.github/workflows/ci.yml) for the checks it runs and [GitHub Actions](https://github.com/MohitDesabathina/subscription-billing/actions/workflows/ci.yml) for results by commit. The [benchmark notes](BENCHMARK.md) describe the available measurements.
 
 ## Historical log
 

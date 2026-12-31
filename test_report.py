@@ -6,7 +6,7 @@ from pathlib import Path
 
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-from report import reconcile, prorate, unique_fields
+from report import date, reconcile, prorate, unique_fields, validate_line
 
 
 def sample():
@@ -79,6 +79,34 @@ class Reconciliation(unittest.TestCase):
     def test_json_duplicate(self):
         with self.assertRaises(ValueError):
             json.loads('{"id":1,"id":2}',object_pairs_hook=unique_fields)
+
+    def test_customer_plan(self):
+        data = sample()
+        data["customer"]["plan"] = "UNKNOWN"
+        self.reject(data)
+        del data["customer"]["plan"]
+        self.reject(data)
+
+    def test_retry_cannot_imply_failure_before_issue(self):
+        for attempts, retry in [(1, "2024-02-02"), (2, "2024-02-03")]:
+            with self.subTest(attempts=attempts, retry=retry):
+                data = sample()
+                data["documents"][1].update(attempts=attempts, retry=retry)
+                data["collections"]["nextRetry"] = retry
+                self.reject(data)
+
+    def test_attempts_require_elapsed_retry_intervals(self):
+        line = sample()["documents"][1]
+        for status, attempts, retry, earliest in [
+            ("PAST_DUE", 2, "2024-02-05", 3),
+            ("PAID", 2, None, 3),
+            ("WRITTEN_OFF", 3, None, 5),
+        ]:
+            with self.subTest(status=status):
+                line.update(status=status, attempts=attempts, retry=retry)
+                with self.assertRaises(ValueError):
+                    validate_line(line, date(f"2024-02-{earliest - 1:02d}"))
+                self.assertEqual(validate_line(line, date(f"2024-02-{earliest:02d}")), (65, 65, earliest - 1))
 
 
 if __name__ == "__main__":
